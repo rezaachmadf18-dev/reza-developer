@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SMAGA KELOMPOKAN</title>
+    <style>
+        :root {
+            --primary-blue: #007bff;
+            --bg-color: #f0f5ff;
+            --card-bg: rgba(255, 255, 255, 0.95);
+            --text-main: #2d3436;
+            --text-sub: #636e72;
+            --border: #dfe6e9;
+            --shadow: rgba(0, 123, 255, 0.1);
+            --accent-soft: #e3f2fd;
+            --accent-gender: #d1e9ff;
+        }
+
+        [data-theme="dark"] {
+            --primary-blue: #4dabff;
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --text-main: #f8fafc;
+            --text-sub: #94a3b8;
+            --border: #334155;
+            --shadow: rgba(0, 0, 0, 0.3);
+            --accent-soft: #243347;
+            --accent-gender: #1e3a8a;
+        }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            transition: all 0.4s ease;
+        }
+
+        .container {
+            max-width: 480px;
+            width: 100%;
+            background: var(--card-bg);
+            padding: 40px 25px;
+            border-radius: 28px;
+            box-shadow: 0 20px 50px var(--shadow);
+            text-align: center;
+            position: relative;
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border);
+            margin-top: 40px;
+            z-index: 1;
+        }
+
+        h1 { font-size: 26px; letter-spacing: 1.5px; margin-bottom: 5px; color: var(--primary-blue); font-weight: 800; }
+        .tagline { font-size: 13px; color: var(--text-sub); margin-bottom: 40px; }
+
+        .btn {
+            background: var(--primary-blue);
+            color: white;
+            border: none;
+            padding: 15px 20px;
+            border-radius: 14px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 600;
+            margin: 10px 0;
+            width: 100%;
+            transition: 0.3s;
+        }
+
+        .btn-secondary { background: transparent; color: var(--text-sub); border: 1.5px solid var(--border); }
+        .btn-secondary:hover { background: var(--accent-soft); color: var(--primary-blue); border-color: var(--primary-blue); }
+
+        .gender-box {
+            background: var(--accent-gender);
+            margin-bottom: 20px;
+            padding: 15px;
+            border-radius: 14px;
+            text-align: left;
+            border: 1.5px solid var(--primary-blue);
+            display: flex;
+            align-items: center;
+        }
+
+        .theme-switch-wrapper { position: absolute; top: -50px; right: 10px; }
+        .theme-switch { width: 45px; height: 45px; border-radius: 50%; background: var(--card-bg); display: flex; align-items: center; justify-content: center; cursor: pointer; border: 1px solid var(--border); font-size: 20px; }
+
+        .hidden { display: none; }
+        .class-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 20px; }
+
+        .list-container {
+            text-align: left;
+            max-height: 280px;
+            overflow-y: auto;
+            background: var(--accent-soft);
+            border-radius: 16px;
+            padding: 12px;
+            margin: 20px 0;
+            border: 1px solid var(--border);
+        }
+
+        .student-item { padding: 10px 8px; border-bottom: 1px solid var(--border); display: flex; align-items: center; font-size: 14px; justify-content: space-between;}
+
+        /* Style Baru untuk Input Manual Satu Persatu */
+        .manual-entry-row {
+            display: flex;
+            gap: 10px;
+            background: var(--accent-soft);
+            padding: 15px;
+            border-radius: 15px;
+            margin-bottom: 15px;
+            border: 1px solid var(--border);
+            flex-direction: column;
+        }
+        .manual-input {
+            padding: 12px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: var(--card-bg);
+            color: var(--text-main);
+            width: 100%;
+            box-sizing: border-box;
+        }
+        .gender-selector {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+        .gender-btn {
+            flex: 1;
+            padding: 10px;
+            border-radius: 10px;
+            border: 1.5px solid var(--border);
+            background: var(--card-bg);
+            cursor: pointer;
+            font-weight: 600;
+            color: var(--text-sub);
+        }
+        .gender-btn.active {
+            background: var(--primary-blue);
+            color: white;
+            border-color: var(--primary-blue);
+        }
+
+        .group-result {
+            background: var(--accent-soft);
+            padding: 20px;
+            border-radius: 18px;
+            margin-bottom: 20px;
+            text-align: left;
+            border-left: 6px solid var(--primary-blue);
+        }
+
+        .watermark { margin-top: 35px; font-size: 11px; color: var(--text-sub); opacity: 0.5; letter-spacing: 2px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="theme-switch-wrapper">
+        <div class="theme-switch" onclick="toggleTheme()" id="theme-btn">🌙</div>
+    </div>
+
+    <h1>SMAGA KELOMPOKAN</h1>
+    <p class="tagline">"Pembagi kelompok dengan adil"</p>
+
+    <div id="screen-main">
+        <div style="font-size: 65px; margin-bottom: 15px;">📘</div>
+        <button class="btn" onclick="showScreen('screen-select-level')">Pilih Kelas</button>
+        <button class="btn btn-secondary" onclick="prepareManualScreen()">Input Manual</button>
+    </div>
+
+    <div id="screen-select-level" class="hidden">
+        <h3>Pilih Tingkatan</h3>
+        <button class="btn" onclick="goToClassSelection('X')">KELAS X</button>
+        <button class="btn" onclick="goToClassSelection('XI')">KELAS XI</button>
+        <button class="btn" onclick="goToClassSelection('XII')">KELAS XII</button>
+        <button class="btn btn-secondary" onclick="showScreen('screen-main')">Kembali</button>
+    </div>
+
+    <div id="screen-select-class" class="hidden">
+        <h3 id="level-title">Daftar Kelas</h3>
+        <div id="class-list" class="class-grid"></div>
+        <button class="btn btn-secondary" style="margin-top: 20px;" onclick="showScreen('screen-select-level')">Kembali</button>
+    </div>
+
+    <div id="screen-students" class="hidden">
+        <h3 id="selected-class-title">Daftar Siswa</h3>
+        <div class="list-container" id="student-list-ui"></div>
+        
+        <div id="gender-option" class="gender-box">
+            <input type="checkbox" id="balance-gender" style="transform: scale(1.3); margin-right: 12px;"> 
+            <label for="balance-gender" style="font-weight:700; color:var(--primary-blue);">Ratakan Jenis Kelamin</label>
+        </div>
+
+        <div style="background: var(--accent-soft); padding: 18px; border-radius: 16px; margin-bottom: 20px;">
+            <p style="font-size: 13px; font-weight: 700; color: var(--primary-blue);">METODE PEMBAGIAN</p>
+            <select id="split-type" style="padding: 10px; border-radius: 10px; width: 60%;">
+                <option value="groupCount">Jumlah Kelompok</option>
+                <option value="perGroup">Siswa per Kelompok</option>
+            </select>
+            <input type="number" id="split-value" placeholder="0" style="width: 40px; padding: 10px; border-radius: 10px;">
+        </div>
+        <button class="btn" onclick="processSpin()">BAGI KELOMPOK</button>
+        <button class="btn btn-secondary" onclick="showScreen('screen-main')">Kembali</button>
+    </div>
+
+    <div id="screen-manual" class="hidden">
+        <h3>Tambah Siswa Manual</h3>
+        <div class="manual-entry-row">
+            <input type="text" id="manual-name-input" class="manual-input" placeholder="Ketik nama siswa...">
+            <div class="gender-selector">
+                <button class="gender-btn" id="btn-L" onclick="selectManualGender('L')">LAKI-LAKI</button>
+                <button class="gender-btn" id="btn-P" onclick="selectManualGender('P')">PEREMPUAN</button>
+            </div>
+            <button class="btn" style="margin: 5px 0 0 0;" onclick="addManualStudent()">TAMBAH NAMA</button>
+        </div>
+        
+        <div style="text-align: left; font-size: 12px; margin-bottom: 5px; color: var(--text-sub);">Daftar Sementara:</div>
+        <div class="list-container" id="manual-preview-list" style="max-height: 150px;"></div>
+        
+        <button class="btn" id="btn-finish-manual" onclick="finishManual()" disabled>LANJUTKAN KE PEMBAGIAN</button>
+        <button class="btn btn-secondary" onclick="showScreen('screen-main')">Batal</button>
+    </div>
+
+    <div id="screen-result" class="hidden">
+        <h2>Hasil Akhir</h2>
+        <div id="result-area"></div>
+        <button class="btn" onclick="location.reload()">Selesai</button>
+    </div>
+
+    <div class="watermark">By Reza & Ajiraka</div>
+</div>
+
+<script>
+    let currentStudents = [];
+    let manualTempList = [];
+    let selectedGender = '';
+    let isDataWithGender = false;
+
+    // DATA KELAS XII (Sama seperti sebelumnya)
+    const allClassData = {
+        "XII-1": [{name: "Afdal Rizky Putra Erlangga (L)", gender: "L"}, {name: "Alisya Salsabila Putri Muhlas (P)", gender: "P"}, {name: "Alya Carositha Al-Fanniyah (P)", gender: "P"}, {name: "Argya Zafri Hilmi (L)", gender: "L"}, {name: "Asandhya Gadiza Yarin Prakasiwi (P)", gender: "P"}, {name: "Ayu Rosita (P)", gender: "P"}, {name: "Bilqis Allycia Az-zahro (P)", gender: "P"}, {name: "Damayanti (P)", gender: "P"}, {name: "Dzaky Janottama Ifayla (L)", gender: "L"}, {name: "Faira Salwa Az Zahra (P)", gender: "P"}, {name: "Farel Gany Wiratama (L)", gender: "L"}, {name: "Farrel Fernanda (L)", gender: "L"}, {name: "Friska Nia Ramadhani (P)", gender: "P"}, {name: "Gilang Ardiansyah (L)", gender: "L"}, {name: "Haddisti Afifatil Mar'ati (P)", gender: "P"}, {name: "Hapy Valena Taruna (P)", gender: "P"}, {name: "Kalyn Anindya Veony Putri (P)", gender: "P"}, {name: "Kayyisah Salwa Farah Dina (P)", gender: "P"}, {name: "Laila Kenza Yulialinda (P)", gender: "P"}, {name: "Lavina Syahidati Ardani (P)", gender: "P"}, {name: "Listya Adinda Paramita (P)", gender: "P"}, {name: "Mariana Kezia Aurellia Amabel (P)", gender: "P"}, {name: "Mochamad Bagas Alfianto (L)", gender: "L"}, {name: "Muhammad Alfian Feriadi (L)", gender: "L"}, {name: "Muhammad Zidan Ali (L)", gender: "L"}, {name: "Mutiazahra Kinanti Altalita (P)", gender: "P"}, {name: "Nayla Izzatuz Zahro (P)", gender: "P"}, {name: "Niken Larasati Wibowo Putri (P)", gender: "P"}, {name: "Ossyta Litundzira Wahyunia (P)", gender: "P"}, {name: "Prabu Galih Priyo Utomo (L)", gender: "L"}, {name: "Reihan Pratama (L)", gender: "L"}, {name: "Reryta Zalwa Af Idhata (P)", gender: "P"}, {name: "Rifat Susanto (L)", gender: "L"}, {name: "Rossalita Madhina Kamilia (P)", gender: "P"}, {name: "Salsabilla Calista Ratna Madhani (P)", gender: "P"}, {name: "Zalfa Abidah Salma (P)", gender: "P"}],
+        "XII-2": [{name: "Ahmad Maulana Syifa' (L)", gender: "L"}, {name: "Amar Favian Irianto (L)", gender: "L"}, {name: "Bellia Aura Nugraha (P)", gender: "P"}, {name: "Desma Hendratama (L)", gender: "L"}, {name: "Dewi Utari (P)", gender: "P"}, {name: "Dimas Andrean Putra Hadinansyah (L)", gender: "L"}, {name: "Dinda Nur Meutia Sari (P)", gender: "P"}, {name: "Diva Citra Kirana (P)", gender: "P"}, {name: "Eileen Priscilla Chandra (P)", gender: "P"}, {name: "Fabian Nugraha Setyaputra (L)", gender: "L"}, {name: "Fajrul Nur Sa'ah (L)", gender: "L"}, {name: "Gabrielle Kayla Novianto (P)", gender: "P"}, {name: "Jacinda Edria Natania (P)", gender: "P"}, {name: "Keisha Xandra Kirana (P)", gender: "P"}, {name: "Kevin Indra Hibatul Haq (L)", gender: "L"}, {name: "Lathifah Triandini (P)", gender: "P"}, {name: "Lovely Rachelina Silvia (P)", gender: "P"}, {name: "M. Iqbal Alifiansyah (L)", gender: "L"}, {name: "Masayu Akmalia Arifianto Putri (P)", gender: "P"}, {name: "Muhammad Adityo Putra Wirathama (L)", gender: "L"}, {name: "Muhammad Ridho (L)", gender: "L"}, {name: "Nadin Alik Dzakiyatul Ilmi (P)", gender: "P"}, {name: "Naura Aby Danakitri (P)", gender: "P"}, {name: "Nisfan Amar Wicaksono (L)", gender: "L"}, {name: "Noval Andreano Hersanto (L)", gender: "L"}, {name: "Pandu Surya Ramadhani (L)", gender: "L"}, {name: "Rahma Aprilyane Pratiwi (P)", gender: "P"}, {name: "Raisyah Firda Amelia (P)", gender: "P"}, {name: "Reyhan Bagus Herdiyan (L)", gender: "L"}, {name: "Salsabila Putri Rinda Efendi (P)", gender: "P"}, {name: "Satriya Dwi Januar Putra (L)", gender: "L"}, {name: "Shabiha Azka Hayfa (P)", gender: "P"}, {name: "Shelli Adelia Putri (P)", gender: "P"}, {name: "Wasis Arka Nugraha (L)", gender: "L"}, {name: "Wisnu Surya Aji (L)", gender: "L"}, {name: "Zaskia Sukma Rachmadhani (P)", gender: "P"}],
+        "XII-3": [{name: "Ailla Wahyu Putri Sabina (P)", gender: "P"}, {name: "Akilah Tiara Hepi (P)", gender: "P"}, {name: "Aninda Surya Edi Peni (P)", gender: "P"}, {name: "Annisa Nur Lai'la Alla (P)", gender: "P"}, {name: "Asya Kirana Muara Rizky (P)", gender: "P"}, {name: "Bima Wahyu Santoso (L)", gender: "L"}, {name: "Charissa Putri Lestari (P)", gender: "P"}, {name: "Cindy Afrelia (P)", gender: "P"}, {name: "Citra Ayu Agnesia Putri (P)", gender: "P"}, {name: "Davina Keysha Febriana (P)", gender: "P"}, {name: "Devita Errika Purwaningtyas (P)", gender: "P"}, {name: "Dhimas Bagus Noroyono (L)", gender: "L"}, {name: "Galuh Marisa Febriyanti (P)", gender: "P"}, {name: "Ghathan Ilham Nanda Putra (L)", gender: "L"}, {name: "Husnaini Nur Latifa (P)", gender: "P"}, {name: "Krisna Bayu Anjasmara (L)", gender: "L"}, {name: "Michelle Fiorentina Easter Ulin (P)", gender: "P"}, {name: "Muhammad Dhani Choirurrizqi (L)", gender: "L"}, {name: "Muhammad Dimas Rafianto (L)", gender: "L"}, {name: "Muhammad Raihan Abiyyudzaky (L)", gender: "L"}, {name: "Muhammad Risyad Albanna (L)", gender: "L"}, {name: "Muhammad Zulfa Mubarok (L)", gender: "L"}, {name: "Nabil Afif Fitrada (L)", gender: "L"}, {name: "Nabilla Rosier (P)", gender: "P"}, {name: "Nova Naila Azzahra (P)", gender: "P"}, {name: "Nurahma Shakila Abida Fatoni (P)", gender: "P"}, {name: "Popy Cantyca Salsabella (P)", gender: "P"}, {name: "Rahmania Shifa Safana (P)", gender: "P"}, {name: "Raissa Vania Chandra Zulhijjah (P)", gender: "P"}, {name: "Remulan Arsya Bilbina (P)", gender: "P"}, {name: "Renata Oktavia Fitri (P)", gender: "P"}, {name: "Rosalina Cantri Nur'aini (P)", gender: "P"}, {name: "Safira Dini Putri (P)", gender: "P"}, {name: "Sunnia Cahaya Pertiwi (P)", gender: "P"}, {name: "Vomyco Oktaka Allamanda Cathartica (P)", gender: "P"}, {name: "Xena Maharani (P)", gender: "P"}],
+        "XII-4": [{name: "Abhytah Alqhansa (P)", gender: "P"}, {name: "Abidzar Akhdan Maulana (L)", gender: "L"}, {name: "Adelya Az-zahra (P)", gender: "P"}, {name: "Adjie Bayu Ananta (L)", gender: "L"}, {name: "Aisa Latifah Ningrum (L)", gender: "L"}, {name: "Alif Abdurazzaq Baros Ramadhan (P)", gender: "P"}, {name: "Amalia Nurul Putri Hariadi (P)", gender: "P"}, {name: "Amelia Nur Hikmah Ramadhani (P)", gender: "P"}, {name: "Annisa Izzatul Ulya (P)", gender: "P"}, {name: "Azhar Rifai Rusydi (L)", gender: "L"}, {name: "Cristian Ruben Saputra (L)", gender: "L"}, {name: "Decxa Satya Wira Dharma (L)", gender: "L"}, {name: "Ema Fitria Artika Putri (P)", gender: "P"}, {name: "Fitrotul Zaizavin Sukma (P)", gender: "P"}, {name: "Greta Rahma Tri Lestari (P)", gender: "P"}, {name: "Kirana Nikeysa Ardianti (P)", gender: "P"}, {name: "Meytha Alodia Balqis Tarita (P)", gender: "P"}, {name: "Muchamad Arif (L)", gender: "L"}, {name: "Mufidah Zharifah Zahwah (P)", gender: "P"}, {name: "Muhammad Fauzan Afandi (L)", gender: "L"}, {name: "Muhammad Haidar Budi Prasetyo (L)", gender: "L"}, {name: "Muhammad Sultan Tajuddin (L)", gender: "L"}, {name: "Muhammad Zakky Allafta Wijaya (L)", gender: "L"}, {name: "Narendra Bintang Wicaksana (L)", gender: "L"}, {name: "Rafly Ahmad Bayhaqi (L)", gender: "L"}, {name: "Rayssa Anindya Putri Rachmanto (P)", gender: "P"}, {name: "Reysha Putri Armianto (P)", gender: "P"}, {name: "Reza Dwi Agustina (P)", gender: "P"}, {name: "Shaloom Edgina Cahya (P)", gender: "P"}, {name: "Shazqia Dyarra Yasmin (P)", gender: "P"}, {name: "Stevany Karisma Happy Cantika (P)", gender: "P"}, {name: "Tiara Meyla Devani (P)", gender: "P"}, {name: "Yasmin Rahmania (P)", gender: "P"}, {name: "Yasmine Aulia Wibowo (P)", gender: "P"}, {name: "Zana Wulida Tsani (P)", gender: "P"}],
+        "XII-5": [{name: "Amellia Eky Chandra Kirani (P)", gender: "P"}, {name: "Andika Wiranata (L)", gender: "L"}, {name: "Andini Ayu Purnomo Djati (P)", gender: "P"}, {name: "Auliya Dwi Rahmawati (P)", gender: "P"}, {name: "Aura Angelle Fortuna Haque (P)", gender: "P"}, {name: "Azizah Astrilidah (P)", gender: "P"}, {name: "Dimas Andika Raharja (L)", gender: "L"}, {name: "Dio Finsa Santoso (L)", gender: "L"}, {name: "Dzikri Akhnaf Hidayat (L)", gender: "L"}, {name: "Fahruddin Nashir (L)", gender: "L"}, {name: "Fidella Jacinda Ramadhani (P)", gender: "P"}, {name: "Intan Lintang Arsyla (P)", gender: "P"}, {name: "Jihan Ayu Febrina (P)", gender: "P"}, {name: "Jingga Alina Chelsea (P)", gender: "P"}, {name: "Maha Putra Ade Rahmatullah (L)", gender: "L"}, {name: "Maria Oktavia Halim (P)", gender: "P"}, {name: "Mohammad Abdil Fattachul Alim (L)", gender: "L"}, {name: "Nadien Ain'nain Theovani (P)", gender: "P"}, {name: "Primanita Elsa Susanti (P)", gender: "P"}, {name: "Restyka Ayu Widyasari (P)", gender: "P"}, {name: "Reva Natalia (P)", gender: "P"}, {name: "Saditya Widy Ramadhan (L)", gender: "L"}, {name: "Samsul Barokah (L)", gender: "L"}, {name: "Saniyyah Candani Amru (P)", gender: "P"}, {name: "Satriyo Utomo (L)", gender: "L"}, {name: "Sekar Arumning Ramadhani (P)", gender: "P"}, {name: "Sekar Ayuning Ramadhani (P)", gender: "P"}, {name: "Shafa Azzahra (P)", gender: "P"}, {name: "Silva Maleka Ramadhani (P)", gender: "P"}, {name: "Sumanggar Suprapto (P)", gender: "P"}, {name: "Sutra Haniva Rindu Baswan (P)", gender: "P"}, {name: "Talita Faiha Salsabila (P)", gender: "P"}, {name: "Tommi Dwi Indarto (L)", gender: "L"}, {name: "Tsuraya Uula (P)", gender: "P"}, {name: "Ulfi Kayla Putri Raunang (P)", gender: "P"}, {name: "Whites C. Firdaus (P)", gender: "P"}],
+        "XII-6": [{name: "Achmad Filantrofi Putra Zacky (L)", gender: "L"}, {name: "Ahmad Husain Almubarak (L)", gender: "L"}, {name: "Ajiraka Ramadhian Syah (L)", gender: "L"}, {name: "Akim Cesa Abdullah (L)", gender: "L"}, {name: "Alysha Hening Octaviani (P)", gender: "P"}, {name: "Aulia Eka Rahayu (P)", gender: "P"}, {name: "Bima Aditya Surya Saputra (L)", gender: "L"}, {name: "Christian Immanuel Triono (L)", gender: "L"}, {name: "Daiva Bagus Mahardika (L)", gender: "L"}, {name: "Dayinta Dyah Arianti (P)", gender: "P"}, {name: "Destia Imtihani (P)", gender: "P"}, {name: "Difta Rahma Allifia (P)", gender: "P"}, {name: "Dini Elva Riyani (P)", gender: "P"}, {name: "Fara Adelia Frensiska (P)", gender: "P"}, {name: "Farizqi Arfiansyah (L)", gender: "L"}, {name: "Fauziyatul Mukarromah (P)", gender: "P"}, {name: "Hafidh Ahmad Rosyadi (L)", gender: "L"}, {name: "Hilma Yasmin Muhtadiyah (P)", gender: "P"}, {name: "Kayyis Muhammad Ridho Caesar Nurrochman (L)", gender: "L"}, {name: "Mahendra Arya Bima (L)", gender: "L"}, {name: "Marsya Rihaadatul 'aisya (P)", gender: "P"}, {name: "Mohammad Althafaro Azwa Sya'bana (L)", gender: "L"}, {name: "Muhammad Hilmi Adzan Rabbani (L)", gender: "L"}, {name: "Muhammad Rizky Mahardianto (L)", gender: "L"}, {name: "Muhammad Yusuf Kamil Almansyah (L)", gender: "L"}, {name: "Mutiara Rifqi Merinda (P)", gender: "P"}, {name: "Rara Alfi Julia Rizki (P)", gender: "P"}, {name: "Reza Achmad Firdaus (L)", gender: "L"}, {name: "Rhenia Rahmadhani (P)", gender: "P"}, {name: "Rizka Dwi Febriani (P)", gender: "P"}, {name: "Salsabilla Putri Kanjuruhan (P)", gender: "P"}, {name: "Theresia Epifania Oktafia Putri (P)", gender: "P"}, {name: "Tiara Kusuma Dewi (P)", gender: "P"}, {name: "Tio Caesar Novembri Bane Raja Manalu (L)", gender: "L"}, {name: "Wikrama Suwadana (L)", gender: "L"}, {name: "Yodha Tegar Segara Bening (L)", gender: "L"}],
+        "XII-7": [{name: "Achmad Rifky Aulia Afandi (L)", gender: "L"}, {name: "Alinka Fitri Widiyanti (P)", gender: "P"}, {name: "Anggun Dwi Darmayanti (P)", gender: "P"}, {name: "Bima Sakti Kumara Dewa (L)", gender: "L"}, {name: "Candy Aisyiyah Putri (P)", gender: "P"}, {name: "Claudya Cinta Bella (P)", gender: "P"}, {name: "Darrien Atwell Retek (L)", gender: "L"}, {name: "Devinda Alma Kirana (P)", gender: "P"}, {name: "Diandra Kalisa Putri (P)", gender: "P"}, {name: "Elsa Ayu Salsabila (P)", gender: "P"}, {name: "Erlita Aura Nugraha (P)", gender: "P"}, {name: "Fahmi Fadhlurrahman (L)", gender: "L"}, {name: "Faiq Athoullah Bahiyastri (L)", gender: "L"}, {name: "Faiz Safaraz Tri Wardhana (L)", gender: "L"}, {name: "Hanifa Fitrinasari (P)", gender: "P"}, {name: "Ichlasul Amal Al Ulil Ridho (L)", gender: "L"}, {name: "In'am Shofi Khoirul Akmal (L)", gender: "L"}, {name: "Karina Cahya Ningrum (P)", gender: "P"}, {name: "Karina Maya Amelia (P)", gender: "P"}, {name: "Kayla Berliana Shelna Sabrina (P)", gender: "P"}, {name: "Maria Anggreny Prischa Umi Radja (P)", gender: "P"}, {name: "Mochamad Ainur Rofik (L)", gender: "L"}, {name: "Mochammad Rajwa Armawan (L)", gender: "L"}, {name: "Mohammad Al Hisyam (L)", gender: "L"}, {name: "Muhammad Hafidz Rayhan Maulana (L)", gender: "L"}, {name: "Muhammad Iqbal Kurnianto (L)", gender: "L"}, {name: "Muhammad Zaidan Alauddin (L)", gender: "L"}, {name: "Nadia Florist Makayla Yusuf (P)", gender: "P"}, {name: "Naila Tsuroyya Firdaus (P)", gender: "P"}, {name: "Nana Febiana (P)", gender: "P"}, {name: "Natasha Alifia Rahmadani (P)", gender: "P"}, {name: "Noelanzie Bima Maahira (L)", gender: "L"}, {name: "Noviana Nabilah (P)", gender: "P"}, {name: "Oktavian Dwi Saputra (L)", gender: "L"}, {name: "Zhafira Eka Yulianti (P)", gender: "P"}],
+        "XII-8": [{name: "Adinda Rahmatus Solihah (P)", gender: "P"}, {name: "Akhmad Fattah Juliansyah (L)", gender: "L"}, {name: "Arya Narawangsa Jaya Wardhana (L)", gender: "L"}, {name: "Brilly Ahza Setiawan (L)", gender: "L"}, {name: "Butsainah Azzahra (P)", gender: "P"}, {name: "Catur Bunga Safira (P)", gender: "P"}, {name: "Devy Dwi Aprilia (P)", gender: "P"}, {name: "Diana Aysyila Agustin (P)", gender: "P"}, {name: "Enzyega Devaldo Efryandigta Junawan (L)", gender: "L"}, {name: "Ersya Arkanendra (L)", gender: "L"}, {name: "Galuh Damar Mufti Larasati (P)", gender: "P"}, {name: "Glecia Cinta Maharani (P)", gender: "P"}, {name: "Hilal Maulana (L)", gender: "L"}, {name: "Ihsan Fathin (L)", gender: "L"}, {name: "Javas Aryasatya (L)", gender: "L"}, {name: "Junita Tri Utami (P)", gender: "P"}, {name: "Kadek Ayu Dian Anggraeni (P)", gender: "P"}, {name: "Luluk Alfiana Nur Fadillah (P)", gender: "P"}, {name: "Muhammad Aldo Bramantio (L)", gender: "L"}, {name: "Muhammad Rifandra (L)", gender: "L"}, {name: "Nadia Erika Alfianti (P)", gender: "P"}, {name: "Naufal Hamizan Ghazali (L)", gender: "L"}, {name: "Nifita Aulia (P)", gender: "P"}, {name: "Niken Sintya Ramadhani (P)", gender: "P"}, {name: "Novita Trisya Dewi (P)", gender: "P"}, {name: "Octofitri Abel Taqiyyah (P)", gender: "P"}, {name: "Panembahan Aryo Panuntun (L)", gender: "L"}, {name: "Rafi Wafa Febrian (L)", gender: "L"}, {name: "Rafli Putra Setiawan (L)", gender: "L"}, {name: "Rehan Al Yusra (L)", gender: "L"}, {name: "Ressa Candrawinata S. (P)", gender: "P"}, {name: "Syafira Dzuhrufa Tsauri (P)", gender: "P"}, {name: "Syafira Suci Trisnia (P)", gender: "P"}, {name: "Widyadhana Anindya Sukmarini (P)", gender: "P"}, {name: "Yesicha Isabell Yuwono (P)", gender: "P"}],
+        "XII-9": [{name: "Achmad Waffa Arridho (L)", gender: "L"}, {name: "Agnes Ivon Setiawan (P)", gender: "P"}, {name: "Bima Dwi Wicaksono (L)", gender: "L"}, {name: "Cinta Nomalia Putri Ramadhani (P)", gender: "P"}, {name: "Daffa Irsyad Jaydra (P)", gender: "P"}, {name: "Decha Fairuz Zahirah (P)", gender: "P"}, {name: "Demes Inosiro Vila (P)", gender: "P"}, {name: "Evalina Mar'atul Muhsinah (L)", gender: "L"}, {name: "Favian Naufal Susanto (P)", gender: "P"}, {name: "Fitriana (P)", gender: "P"}, {name: "Garnies Neyla Yesi Suprianto (P)", gender: "P"}, {name: "Gizka Aisya Candra Kirana (P)", gender: "P"}, {name: "Hani Rifa Assa'adah (P)", gender: "P"}, {name: "Iftita Rahmania (L)", gender: "L"}, {name: "Lambang Rizqy Kisdiyanto (P)", gender: "P"}, {name: "Laudyanayu Tiara Nazhiifa (L)", gender: "L"}, {name: "Mochamad Olfat Al Qutsam (L)", gender: "L"}, {name: "Mochamad Yusuf Hibatullah (L)", gender: "L"}, {name: "Mohammad Varel Anugrah Romadhan (P)", gender: "P"}, {name: "Mutiara Dewi Nurmalasari (P)", gender: "P"}, {name: "Naila Hanun Dhiya Zhafirah (P)", gender: "P"}, {name: "Ranggi Dewi Ayu Rasa Wulan (P)", gender: "P"}, {name: "Rayya Queenka Andriawan (L)", gender: "L"}, {name: "Rayyan Achmad Febian (P)", gender: "P"}, {name: "Reina Assa Wardhani (P)", gender: "P"}, {name: "Revanda Mardiana Putri (L)", gender: "L"}, {name: "Syifa Subakir (P)", gender: "P"}, {name: "Vedra Erindawati (P)", gender: "P"}, {name: "Vemayla Arik Subekti (P)", gender: "P"}, {name: "Yasmin Nur Wahyu (P)", gender: "P"}, {name: "Yesenia Zafirah Quds Arfi (L)", gender: "L"}],
+        "XII-10": [{name: "Aakif Khalilurrahman Al Azmi (L)", gender: "L"}, {name: "Alwan Setya Yudha (L)", gender: "L"}, {name: "Amelia Khilwi Febrianti (P)", gender: "P"}, {name: "Amirrul Prajna Paramitha (P)", gender: "P"}, {name: "Arum Puji Lestari (P)", gender: "P"}, {name: "Bilqis Kaynia Achmad (P)", gender: "P"}, {name: "Bulan Angelica (P)", gender: "P"}, {name: "Damara Nirwasita Isma (P)", gender: "P"}, {name: "Della Vellia Yulieseventeenna (P)", gender: "P"}, {name: "Dimas Mahya Febi Arkana (L)", gender: "L"}, {name: "Hanum Ryas Haniffa (P)", gender: "P"}, {name: "Iffat Muzakki (L)", gender: "L"}, {name: "Jalaludin Zulikromi Akbar (L)", gender: "L"}, {name: "Jasmine Alya Taimenas (P)", gender: "P"}, {name: "Jenifer Claudia Manurung (P)", gender: "P"}, {name: "Kafka Sabrina Salsabila (P)", gender: "P"}, {name: "Khaila Riza Fernanda (P)", gender: "P"}, {name: "Lefina Hayu Armareta (P)", gender: "P"}, {name: "Lutfiah Nur Azizah (P)", gender: "P"}, {name: "Maharani Nabilah Veda Ramadhani (P)", gender: "P"}, {name: "Meuthia Gading Nurhayati (P)", gender: "P"}, {name: "Muhammad Dwi Andika (L)", gender: "L"}, {name: "Nadia Aulia Nishwah (P)", gender: "P"}, {name: "Nayla Agustia Putri (P)", gender: "P"}, {name: "Nayla Nuril Fajriyah (P)", gender: "P"}, {name: "Raisa Azizah Bachtiar (P)", gender: "P"}, {name: "Rosa Indrawati (P)", gender: "P"}, {name: "Sarasdevi Ayudya Rakhasiwi (P)", gender: "P"}, {name: "Setyo Triwicaksono Pamungkas (L)", gender: "L"}, {name: "Syakira Azifah Faza (P)", gender: "P"}, {name: "Tiara Dona Laura Arista (P)", gender: "P"}, {name: "Zulaikha Imroatu Sholikhah (P)", gender: "P"}]
+    };
+
+    function toggleTheme() {
+        const body = document.documentElement;
+        if (body.getAttribute('data-theme') === 'dark') { body.removeAttribute('data-theme'); document.getElementById('theme-btn').innerText = '🌙'; } 
+        else { body.setAttribute('data-theme', 'dark'); document.getElementById('theme-btn').innerText = '☀️'; }
+    }
+
+    function showScreen(screenId) {
+        document.querySelectorAll('.container > div:not(.theme-switch-wrapper):not(h1):not(.tagline):not(.watermark)').forEach(div => div.classList.add('hidden'));
+        document.getElementById(screenId).classList.remove('hidden');
+    }
+
+    // FUNGSI INPUT MANUAL BARU
+    function prepareManualScreen() {
+        manualTempList = [];
+        selectedGender = '';
+        renderManualPreview();
+        document.getElementById('manual-name-input').value = '';
+        document.getElementById('btn-L').classList.remove('active');
+        document.getElementById('btn-P').classList.remove('active');
+        showScreen('screen-manual');
+    }
+
+    function selectManualGender(g) {
+        selectedGender = g;
+        document.getElementById('btn-L').classList.toggle('active', g === 'L');
+        document.getElementById('btn-P').classList.toggle('active', g === 'P');
+    }
+
+    function addManualStudent() {
+        const nameVal = document.getElementById('manual-name-input').value.trim();
+        if (!nameVal) return alert("Masukkan nama terlebih dahulu!");
+        if (!selectedGender) return alert("Pilih jenis kelamin!");
+
+        manualTempList.push({ name: `${nameVal} (${selectedGender})`, gender: selectedGender });
+        
+        // Reset input
+        document.getElementById('manual-name-input').value = '';
+        document.getElementById('manual-name-input').focus();
+        renderManualPreview();
+    }
+
+    function removeManualStudent(index) {
+        manualTempList.splice(index, 1);
+        renderManualPreview();
+    }
+
+    function renderManualPreview() {
+        const container = document.getElementById('manual-preview-list');
+        container.innerHTML = '';
+        manualTempList.forEach((s, i) => {
+            const div = document.createElement('div');
+            div.className = 'student-item';
+            div.innerHTML = `<span>${s.name}</span> <span style="color:red; cursor:pointer; font-weight:bold;" onclick="removeManualStudent(${i})">X</span>`;
+            container.appendChild(div);
+        });
+        document.getElementById('btn-finish-manual').disabled = manualTempList.length === 0;
+    }
+
+    function finishManual() {
+        currentStudents = JSON.parse(JSON.stringify(manualTempList));
+        isDataWithGender = true; // Manual sekarang punya gender
+        document.getElementById('selected-class-title').innerText = "Daftar Manual";
+        document.getElementById('gender-option').style.display = 'flex';
+        renderStudentList();
+        showScreen('screen-students');
+    }
+
+    // FUNGSI UMUM LAINNYA
+    function goToClassSelection(level) {
+        document.getElementById('level-title').innerText = "Tingkat " + level;
+        const listDiv = document.getElementById('class-list');
+        listDiv.innerHTML = '';
+        for (let i = 1; i <= 10; i++) {
+            let btn = document.createElement('div');
+            btn.className = 'btn btn-secondary';
+            btn.style.margin = '0';
+            btn.innerText = `${level}-${i}`;
+            btn.onclick = () => loadClassData(`${level}-${i}`);
+            listDiv.appendChild(btn);
+        }
+        showScreen('screen-select-class');
+    }
+
+    function loadClassData(className) {
+        document.getElementById('selected-class-title').innerText = "Daftar " + className;
+        if (allClassData[className]) {
+            isDataWithGender = true;
+            document.getElementById('gender-option').style.display = 'flex';
+            currentStudents = JSON.parse(JSON.stringify(allClassData[className]));
+        } else {
+            isDataWithGender = false;
+            document.getElementById('gender-option').style.display = 'none';
+            currentStudents = [];
+            for (let i = 1; i <= 36; i++) { currentStudents.push({ name: `Siswa ${i}`, gender: 'N' }); }
+        }
+        renderStudentList();
+        showScreen('screen-students');
+    }
+
+    function renderStudentList() {
+        const container = document.getElementById('student-list-ui');
+        container.innerHTML = '';
+        currentStudents.forEach((s, index) => {
+            const div = document.createElement('div');
+            div.className = 'student-item';
+            div.innerHTML = `<div><input type="checkbox" checked id="st-${index}" style="margin-right:10px;"> <label for="st-${index}">${s.name}</label></div>`;
+            container.appendChild(div);
+        });
+    }
+
+    function processSpin() {
+        const activeStudents = currentStudents.filter((s, i) => document.getElementById(`st-${i}`).checked);
+        const splitType = document.getElementById('split-type').value;
+        const splitVal = parseInt(document.getElementById('split-value').value);
+        if (!splitVal || splitVal <= 0) return alert("Harap isi angka pembagian!");
+
+        let numGroups = (splitType === "groupCount") ? splitVal : Math.ceil(activeStudents.length / splitVal);
+        let groups = Array.from({ length: numGroups }, () => []);
+        
+        if (isDataWithGender && document.getElementById('balance-gender').checked) {
+            let boys = activeStudents.filter(s => s.gender === 'L').sort(() => Math.random() - 0.5);
+            let girls = activeStudents.filter(s => s.gender === 'P').sort(() => Math.random() - 0.5);
+            let combined = [];
+            let maxLen = Math.max(boys.length, girls.length);
+            for(let i=0; i<maxLen; i++) {
+                if(boys[i]) combined.push(boys[i]);
+                if(girls[i]) combined.push(girls[i]);
+            }
+            combined.forEach((s, i) => groups[i % numGroups].push(s));
+        } else {
+            let pool = [...activeStudents].sort(() => Math.random() - 0.5);
+            pool.forEach((s, i) => groups[i % numGroups].push(s));
+        }
+        
+        const area = document.getElementById('result-area');
+        area.innerHTML = '';
+        groups.forEach((g, i) => {
+            if(g.length > 0) {
+                const div = document.createElement('div');
+                div.className = 'group-result';
+                let html = `<b style="color:var(--primary-blue)">KELOMPOK ${i + 1}</b><hr style="opacity:0.2">`;
+                g.forEach(s => { html += `<div style="font-size:14px; padding:3px 0;">• ${s.name}</div>`; });
+                div.innerHTML = html;
+                area.appendChild(div);
+            }
+        });
+        showScreen('screen-result');
+    }
+</script>
+</body>
+</html>
